@@ -1,6 +1,17 @@
 import type { Metadata } from "next";
 import ExampleButton from "./exampleButton";
 
+import React from 'react';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardFooter,
+} from '@/components/ui/card';
+
+
 export const metadata: Metadata = {
   title: "About — Kanban Board",
   description: "Learn more about the Kanban board app and its creator.",
@@ -9,25 +20,22 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <main className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="bg-white rounded-xl shadow-lg p-6 w-80 text-center">
-        <div className="mx-auto h-20 w-20 rounded-full bg-blue-500 flex items-center justify-center text-white text-2xl font-bold">
-          MB
-        </div>
+    <Card className="w-full h-full max-w-md flex justify-center flex-col mx-auto">
+      <CardHeader>
+        <CardTitle>About this app</CardTitle>
+        <CardDescription>Simple Kanban demo</CardDescription>
+      </CardHeader>
 
-        <h1 className="mt-4 text-xl font-semibold text-gray-800">
-          Makilan B
-        </h1>
-
-        <p className="text-sm text-gray-500">
-          CS Student · Aspiring Full-Stack Developer
+      <CardContent>
+        <p className="text-sm text-muted-foreground">
+          A minimal card using shadcn/ui components. The button below logs to the
+          browser console.
         </p>
+      </CardContent>
 
-        <p className="mt-3 text-sm text-gray-600">
-          Building modern web apps with Next.js, TypeScript, and Tailwind.
-        </p>
+      <CardFooter>
         <ExampleButton />
-      </div>
-    </main>
+      </CardFooter>
+    </Card>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import Providers from "./providers";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -25,50 +26,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        <header style={{ borderBottom: "1px solid #e5e7eb" }}>
-          <nav
-            aria-label="Main navigation"
-            style={{
-              maxWidth: 960,
-              margin: "0 auto",
-              padding: "12px 16px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 16,
-            }}
-          >
-            <div style={{ fontWeight: 700 }}>Kanban</div>
-            <ul
-              style={{
-                display: "flex",
-                gap: 12,
-                margin: 0,
-                padding: 0,
-                listStyle: "none",
-                alignItems: "center",
-              }}
-            >
-              <li>
-                <Link href="/" style={{ textDecoration: "none" }}>
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link href="/about" style={{ textDecoration: "none" }}>
-                  About
-                </Link>
-              </li>
-            </ul>
-          </nav>
-        </header>
-
-        <main style={{ maxWidth: 960, margin: "24px auto", padding: "0 16px" }}>
-          {children}
-        </main>
+      <body>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

@@ -1,65 +1,111 @@
-import Image from "next/image";
+'use client'
+
+import { useSignUpEmailPassword, useSignInEmailPassword, useAuthenticationStatus } from '@nhost/react'
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+
+import { Button } from "@/components/ui/button"
+import {
+  Field,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+
 
 export default function Home() {
+  const router = useRouter()
+  const { isAuthenticated} = useAuthenticationStatus()
+  const { signInEmailPassword, isLoading: signingIn, error: loginError } = useSignInEmailPassword()
+  const { signUpEmailPassword, isLoading: signingUp, error: signUpError } = useSignUpEmailPassword()
+
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  
+  const [loginErrorMessage, setLoginError] = useState<string | null>(null)
+  const [signUpErrorMessage, setSignUpError] = useState<string | null>(null)
+
+  type SignInResult = Awaited<ReturnType<typeof signInEmailPassword>>
+  type SignUpResult = Awaited<ReturnType<typeof signUpEmailPassword>>
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    setLoginError(null)
+    setSignUpError(null) // clear signup error when attempting login
+    try {
+      const result: SignInResult = await signInEmailPassword(email, password)
+      if (result?.isSuccess || isAuthenticated) {
+        router.push('/boards')
+        return
+      }
+      const msg = result?.error?.message ?? loginError?.message ?? 'Invalid email or password'
+      setLoginError(msg)
+    } catch (err) {
+      console.error('Sign in failed', err)
+      setLoginError('Sign in failed. Please try again.')
+    }
+  }
+
+  async function handleSignUp(e: React.FormEvent) {
+    e.preventDefault()
+    setSignUpError(null)
+    setLoginError(null) // clear login error when attempting signup
+    try {
+      const result: SignUpResult = await signUpEmailPassword(email, password)
+      if (result?.isSuccess) {
+        router.push('/boards')
+        return
+      }
+      const msg = result?.error?.message ?? signUpError?.message ?? 'Sign up failed'
+      setSignUpError(msg)
+    } catch (err) {
+      console.error('Sign up failed', err)
+      setSignUpError('Sign up failed. Please try again.')
+    }
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-zinc-900">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-39.5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/8 px-5 transition-colors hover:border-transparent hover:bg-black/4 dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-39.5"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <>
+      <div className="pt-40 text-center px-12">
+        <h1 className="text-6xl font-bold text-white pb-20">Kanban Board</h1>
+
+        <form onSubmit={handleSubmit}>
+          <FieldGroup className="max-w-md mx-auto gap-6">
+            <Field className="text-zinc-100">
+              <FieldLabel htmlFor="fieldgroup-email">Email</FieldLabel>
+              <Input 
+                className="bg-zinc-800 text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 selection:bg-indigo-500 selection:text-white"
+                onChange={(e) => setEmail(e.target.value)}
+                id="fieldgroup-email"
+                type="email"
+                value={email}
+                placeholder="name@example.com"
+              />
+            </Field>
+            <Field className="text-zinc-100">
+              <FieldLabel htmlFor="fieldgroup-name">Password</FieldLabel>
+              <Input 
+                className="bg-zinc-800 text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 selection:bg-indigo-500 selection:text-white"
+                onChange={(e) => setPassword(e.target.value)}
+                id="fieldgroup-name"
+                type="password"
+                value={password}
+                placeholder="Enter Password"
+              />
+            </Field>
+            <Field orientation="horizontal">
+              <Button type="button" variant="default" className="border-zinc-100 border-2 hover:bg-zinc-700" disabled={signingUp} onClick={handleSignUp}>
+                {signingUp ? 'Signing up…' : 'Sign Up'}
+              </Button>
+              <Button type="submit" variant="outline" className="hover:bg-zinc-300" disabled={signingIn}>
+                {signingIn ? 'Signing in…' : 'Log In'}
+              </Button>
+            </Field>
+            {loginErrorMessage && <p className="text-red-500">{loginErrorMessage}</p>}
+            {signUpErrorMessage && <p className="text-red-500">{signUpErrorMessage}</p>}
+          </FieldGroup>
+        </form>
+      </div>
+    </>
   );
 }

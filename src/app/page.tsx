@@ -1,7 +1,7 @@
 'use client'
 
 import { useSignUpEmailPassword, useSignInEmailPassword, useAuthenticationStatus } from '@nhost/react'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 
 import { Button } from "@/components/ui/button"
@@ -28,10 +28,17 @@ export default function Home() {
   type SignInResult = Awaited<ReturnType<typeof signInEmailPassword>>
   type SignUpResult = Awaited<ReturnType<typeof signUpEmailPassword>>
 
+  // Redirect authenticated users
+  useEffect(() => {
+    if (isAuthenticated) {
+      router.push('/boards')
+    }
+  }, [isAuthenticated, router])
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setLoginError(null)
-    setSignUpError(null) // clear signup error when attempting login
+    setSignUpError(null)
     try {
       const result: SignInResult = await signInEmailPassword(email, password)
       if (result?.isSuccess || isAuthenticated) {
@@ -49,7 +56,7 @@ export default function Home() {
   async function handleSignUp(e: React.FormEvent) {
     e.preventDefault()
     setSignUpError(null)
-    setLoginError(null) // clear login error when attempting signup
+    setLoginError(null)
     try {
       const result: SignUpResult = await signUpEmailPassword(email, password)
       if (result?.isSuccess) {
@@ -62,6 +69,11 @@ export default function Home() {
       console.error('Sign up failed', err)
       setSignUpError('Sign up failed. Please try again.')
     }
+  }
+
+  // Show nothing while redirecting to avoid flash of content
+  if (isAuthenticated) {
+    return null
   }
 
   return (
@@ -107,5 +119,5 @@ export default function Home() {
         </form>
       </div>
     </>
-  );
+  )
 }

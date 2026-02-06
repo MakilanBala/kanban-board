@@ -24,6 +24,7 @@ export function DropdownMenuBoardRow({ onDelete }: BoardRowProps) {
                 <DropdownMenuItem
                 className="text-red-500 focus:text-red-500"
                     onClick={(e) => {
+                        e.stopPropagation() 
                         e.preventDefault()
                         onDelete?.()
                     }}

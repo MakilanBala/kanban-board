@@ -1,8 +1,8 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useAuthenticationStatus } from '@nhost/react'
-import { gql, useSubscription, useMutation, useQuery } from '@apollo/client'
-import { ProtectedRoute } from '@/components/protecterRoute'
+import { gql, useSubscription, useMutation } from '@apollo/client'
 import { useState, useEffect, useRef } from 'react'
 
 import {
@@ -74,6 +74,8 @@ const DELETE_BOARD = gql`
 `
 
 function BoardsContent() {
+  const router = useRouter()
+
   const { isAuthenticated, isLoading: authLoading } = useAuthenticationStatus()
   const [localBoards, setLocalBoards] = useState<Array<{ id: string; name: string; position: number }>>([])
   const lastUpdateTime = useRef(0)
@@ -83,23 +85,13 @@ function BoardsContent() {
     skip: authLoading || !isAuthenticated,
     fetchPolicy: 'cache-first',
     errorPolicy: 'all',
+    shouldResubscribe: true,
   })
 
   // Smart sync - skip if subscription data matches local order
   useEffect(() => {
     if (!data?.boards) return
     
-    const now = Date.now()
-    const timeSinceLastUpdate = now - lastUpdateTime.current
-    
-    // If we recently updated, check if order is same
-    if (timeSinceLastUpdate < 1000 && localBoards.length === data.boards.length) {
-      const orderMatches = data.boards.every((board : { id: string; name: string; position: number }, idx: number) => 
-        localBoards[idx]?.id === board.id
-      )
-      
-      if (orderMatches) return // Skip update, order is already correct
-    }
     
     setLocalBoards(data.boards)
   }, [data])
@@ -158,7 +150,6 @@ function BoardsContent() {
       newPosition = (prevBoard.position + nextBoard.position) / 2
     }
 
-    console.log(`Updating board ${active.id} to new position ${newPosition}`)
 
     try {
       await updateBoardPosition({ 
@@ -204,7 +195,7 @@ function BoardsContent() {
     }
   }
   return (
-    <div className="size-300">
+    <div className="size-300 pt-15">
       <h2 className="text-4xl font-bold text-white flex justify-center pb-4">Your Boards</h2>
       
       <CreateBoard onCreateBoard={handleCreateBoard} isCreating={isCreating} />
@@ -232,7 +223,7 @@ function BoardsContent() {
                 <BoardRow
                   id={board.id}
                   name={board.name}
-                  onOpen={() => console.log('open', board.id)}
+                  onOpen={() => router.push(`/boards/${board.id}`)}
                   onDelete={() => deleteBoard({ variables: { id: board.id } })}
                 />
               </div>
@@ -246,8 +237,6 @@ function BoardsContent() {
 
 export default function BoardsPage() {
   return (
-    <ProtectedRoute>
-      <BoardsContent />
-    </ProtectedRoute>
+      <BoardsContent /> 
   )
 }

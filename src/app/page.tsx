@@ -1,7 +1,7 @@
 'use client'
 
 import { useSignUpEmailPassword, useSignInEmailPassword, useAuthenticationStatus } from '@nhost/react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 import { Button } from "@/components/ui/button"
@@ -64,7 +64,13 @@ export default function Home() {
     }
   }
 
-  return (
+  useEffect(() => {
+    if (isAuthenticated) {
+      router.push('/boards')
+    }
+  }, [isAuthenticated, router])
+
+  return (    
     <>
       <div className="pt-40 text-center px-12">
         <h1 className="text-6xl font-bold text-white pb-20">Kanban Board</h1>
@@ -108,4 +114,7 @@ export default function Home() {
       </div>
     </>
   );
+  
+
+  
 }

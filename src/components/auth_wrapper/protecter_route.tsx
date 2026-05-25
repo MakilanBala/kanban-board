@@ -1,6 +1,6 @@
 'use client'
 
-import { PropsWithChildren, useEffect, useState } from 'react'
+import { PropsWithChildren, useEffect } from 'react'
 import { useAuthenticationStatus } from '@nhost/react'
 import { useRouter } from 'next/navigation'
 
@@ -12,22 +12,15 @@ type ProtectedRouteProps = PropsWithChildren<{
 export function ProtectedRoute({children, redirectTo = '/'}: ProtectedRouteProps) {
   const { isAuthenticated, isLoading } = useAuthenticationStatus()
   const router = useRouter()
-  const [mounted, setMounted] = useState(false)
 
-  // Mark when we're on the client
   useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  // Redirect AFTER mount & auth resolution
-  useEffect(() => {
-    if (mounted && !isLoading && !isAuthenticated) {
+    if (!isLoading && !isAuthenticated) {
       router.replace(redirectTo)
     }
-  }, [mounted, isAuthenticated, isLoading, router, redirectTo])
+  }, [isAuthenticated, isLoading, router, redirectTo])
 
 
-  if (!mounted || isLoading) {
+  if (isLoading) {
     return null
   }
 
